@@ -17,6 +17,8 @@ import com.github.kr328.clash.common.util.intent
 import com.github.kr328.clash.common.util.ticker
 import com.github.kr328.clash.design.MainDesign
 import com.github.kr328.clash.design.ui.ToastDuration
+import com.github.kr328.clash.service.model.AccessControlMode
+import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
 import com.github.kr328.clash.util.withClash
@@ -62,6 +64,18 @@ class MainActivity : BaseActivity<MainDesign>() {
                             startActivity(ProxyActivity::class.intent)
                         MainDesign.Request.OpenProfiles ->
                             startActivity(ProfilesActivity::class.intent)
+                        MainDesign.Request.OpenBypassApps -> {
+                            // The card's list is the apps that go around the VPN. Another mode chosen in the
+                            // network settings meant something else by the same list, so it starts empty then.
+                            withContext(Dispatchers.IO) {
+                                val store = ServiceStore(this@MainActivity)
+                                if (store.accessControlMode != AccessControlMode.DenySelected) {
+                                    store.accessControlMode = AccessControlMode.DenySelected
+                                    store.accessControlPackages = emptySet()
+                                }
+                            }
+                            startActivity(AccessControlActivity::class.intent)
+                        }
                         MainDesign.Request.OpenProviders ->
                             startActivity(ProvidersActivity::class.intent)
                         MainDesign.Request.OpenLogs -> {
@@ -100,6 +114,12 @@ class MainActivity : BaseActivity<MainDesign>() {
 
         setMode(state.mode)
         setHasProviders(providers.isNotEmpty())
+
+        val bypass = withContext(Dispatchers.IO) {
+            val store = ServiceStore(this@MainActivity)
+            if (store.accessControlMode == AccessControlMode.DenySelected) store.accessControlPackages.size else 0
+        }
+        setBypassApps(bypass)
 
         withProfile {
             setProfileName(queryActive()?.name)

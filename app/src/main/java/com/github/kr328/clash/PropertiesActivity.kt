@@ -101,6 +101,11 @@ class PropertiesActivity : BaseActivity<PropertiesDesign>() {
                                     }
                                 }
                             }
+
+                            // LightVPN: the first profile (imported from the Mac's QR code) is the one to use.
+                            if (queryActive() == null) {
+                                queryByUUID(profile.uuid)?.let { setActive(it) }
+                            }
                         }
                     }
 

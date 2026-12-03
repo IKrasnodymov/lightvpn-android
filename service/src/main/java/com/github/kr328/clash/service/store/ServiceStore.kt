@@ -27,7 +27,7 @@ class ServiceStore(context: Context) {
 
     var accessControlMode: AccessControlMode by store.enum(
         key = "access_control_mode",
-        defaultValue = AccessControlMode.AcceptAll,
+        defaultValue = AccessControlMode.DenySelected,
         values = AccessControlMode.values()
     )
 

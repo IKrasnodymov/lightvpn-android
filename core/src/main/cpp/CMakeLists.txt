@@ -21,7 +21,12 @@ execute_process(
   OUTPUT_VARIABLE CURRENT_BRANCH
 )
 string(REPLACE "\n" ";" CURRENT_BRANCH "${CURRENT_BRANCH}")
+list(APPEND CURRENT_BRANCH "")
 list(GET CURRENT_BRANCH 1 CURRENT_BRANCH)
+if(CURRENT_BRANCH STREQUAL "")
+  # A shallow submodule knows no remote branch; the core follows Alpha.
+  set(CURRENT_BRANCH "Alpha")
+endif()
 string (REGEX REPLACE "origin/" "" CURRENT_BRANCH ${CURRENT_BRANCH})
 string (REGEX REPLACE "[\n\t\r]" "" CURRENT_BRANCH ${CURRENT_BRANCH})
 #string(SUBSTRING ${CURRENT_BRANCH} 0 8 CURRENT_BRANCH)

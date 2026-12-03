@@ -125,6 +125,11 @@ object Clash {
         }
     }
 
+    /** The delay of one proxy or group through itself in ms, or -1. Blocks up to [timeoutMs]. */
+    fun urlTest(name: String, url: String, timeoutMs: Int): Int {
+        return Bridge.nativeUrlTest(name, url, timeoutMs)
+    }
+
     fun healthCheckAll() {
         Bridge.nativeHealthCheckAll()
     }

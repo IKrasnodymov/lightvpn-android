@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import androidx.core.content.getSystemService
 import com.github.kr328.clash.design.AccessControlDesign
 import com.github.kr328.clash.design.model.AppInfo
+import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.design.util.toAppInfo
 import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.util.startClashService
@@ -84,6 +85,19 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
                             selected.addAll(all)
 
                             design.rebindAll()
+                        }
+
+                        AccessControlDesign.Request.SelectHomeApps -> {
+                            val installed = design.apps.map(AppInfo::packageName).toSet()
+                            val added = (HomeApps.RU intersect installed) - selected
+
+                            selected.addAll(added)
+
+                            design.rebindAll()
+                            design.showToast(
+                                getString(com.github.kr328.clash.design.R.string.home_apps_added, added.size),
+                                ToastDuration.Short
+                            )
                         }
 
                         AccessControlDesign.Request.Import -> {

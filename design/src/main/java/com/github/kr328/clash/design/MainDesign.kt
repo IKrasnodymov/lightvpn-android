@@ -18,6 +18,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         ToggleStatus,
         OpenProxy,
         OpenProfiles,
+        OpenBypassApps,
         OpenProviders,
         OpenLogs,
         OpenSettings,
@@ -57,6 +58,13 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                 TunnelState.Mode.Rule -> context.getString(R.string.rule_mode)
                 else -> context.getString(R.string.rule_mode)
             }
+        }
+    }
+
+    suspend fun setBypassApps(count: Int) {
+        withContext(Dispatchers.Main) {
+            binding.bypassApps = if (count == 0) context.getString(R.string.bypass_apps_none)
+            else context.resources.getQuantityString(R.plurals.format_bypass_apps, count, count)
         }
     }
 

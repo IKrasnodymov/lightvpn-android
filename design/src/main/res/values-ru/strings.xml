@@ -206,7 +206,7 @@
     <string name="import_from_clipboard">Импорт из буфера обмена</string>
     <string name="export_to_clipboard">Экспорт в буфер обмена</string>
 
-    <string name="clash_meta_for_android">Clash Meta для Android</string>
+    <string name="clash_meta_for_android">LightVPN</string>
 
     <string name="document">Документ</string>
     <string name="feedback">Обратная связь</string>
@@ -330,4 +330,14 @@
     <string name="override_destination">Override Destination</string>
     <string name="import_from_qr_no_permission">Доступ к камере ограничен. Разрешите его в настройках.</string>
     <string name="import_from_qr_exception">Произошла не обрабатываемая системная ошибка.</string>
+    <string name="bypass_apps">Приложения мимо VPN</string>
+    <string name="bypass_apps_none">Нет: все приложения идут через VPN</string>
+    <plurals name="format_bypass_apps">
+        <item quantity="one">%d приложение идёт напрямую</item>
+        <item quantity="few">%d приложения идут напрямую</item>
+        <item quantity="many">%d приложений идут напрямую</item>
+        <item quantity="other">%d приложения идут напрямую</item>
+    </plurals>
+    <string name="select_home_apps">Добавить российские приложения</string>
+    <string name="home_apps_added">Добавлено: %d</string>
 </resources>

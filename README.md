@@ -1,87 +1,51 @@
-## Clash Meta for Android
+# LightVPN for Android
 
-A Graphical user interface of [Clash.Meta](https://github.com/MetaCubeX/Clash.Meta) for Android
+The Android side of [LightVPN](https://github.com/IKrasnodymov/lightvpn): an always-on VPN on the
+[mihomo](https://github.com/MetaCubeX/mihomo) core. It is a fork of
+[Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid) (GPL-3.0), whose original README is in
+[README.upstream.md](README.upstream.md).
 
-### Feature
+What it adds to Clash Meta for Android:
 
-Feature of [Clash.Meta](https://github.com/MetaCubeX/Clash.Meta)
+- **Setup from the Mac by QR code.** On the Mac, LightVPN's menu → **Set up Android (QR code)…** shows a code. Scan it
+  with the phone's camera: LightVPN opens with the profile (the same providers, country ladder, exclusions and split
+  routing as the Mac), tap Save. The first profile becomes the active one. The link is `lightvpn://install-config?url=…`
+  and works only on the local network while the Mac's window is open.
+- **Sticky primary.** As the Mac's guard does: unless you pick a server group yourself, the traffic stays on the
+  primary provider's first rung. It moves to the backups (`Auto`) only after 3 failed checks in a row (about 45 s),
+  and comes back after 3 good ones. A single refused connection does not throw you into another country. Checks run
+  every 15 s while the screen is on, through the core itself (`Clash.urlTest`).
+- **Apps outside the VPN.** A card on the main screen opens the list of installed apps. A ticked app goes around
+  the VPN entirely, as if there were no VPN: Android itself routes it (`addDisallowedApplication`). The menu's
+  **Add Russian apps** ticks the installed banks, government services, marketplaces, taxis and carriers from
+  [HomeApps.kt](app/src/main/java/com/github/kr328/clash/HomeApps.kt). Saving the list reconnects the VPN for a second.
+- Its own name, icon and package (`com.lightvpn.android`), so it installs next to Clash Meta for Android.
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/com.github.metacubex.clash.meta/)
+Android's own kill switch: Settings → Network → VPN → LightVPN → **Always-on VPN** and **Block connections without
+VPN**.
 
-### Requirement
+## Build
 
-- Android 5.0+ (minimum)
-- Android 7.0+ (recommend)
-- `armeabi-v7a` , `arm64-v8a`, `x86` or `x86_64` Architecture
+Needs the Android SDK with NDK 29.0.14206865 and CMake, Go, and a JDK 21 (Android Studio's own works).
 
-### Build
+```sh
+git submodule update --init --depth 1
+cat > local.properties <<EOF
+sdk.dir=$HOME/Library/Android/sdk
+custom.application.id=com.lightvpn.android
+remove.suffix=true
+EOF
+# signing.properties: keystore.path, keystore.password, key.alias, key.password (keep the keystore out of the repo)
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew app:assembleMetaRelease
+```
 
-1. Update submodules
+The APK lands in `app/build/outputs/apk/meta/release/`. The build is arm64 only (every current phone). Use the
+release build: the debug one compiles the core with sing's `debug` tag, which panics on a leaked buffer instead of
+releasing it.
 
-   ```bash
-   git submodule update --init --recursive
-   ```
+Install it with `adb install`, or open the APK on the phone (allow installing from that source once). Updates must be
+signed with the same key.
 
-2. Install **OpenJDK 11**, **Android SDK**, **CMake** and **Golang**
+## License
 
-3. Create `local.properties` in project root with
-
-   ```properties
-   sdk.dir=/path/to/android-sdk
-   ```
-
-4. (Optional) Custom app package name. Add the following configuration to `local.properties`.
-
-   ```properties
-   # config your ownn applicationId, or it will be 'com.github.metacubex.clash'
-   custom.application.id=com.my.compile.clash
-   # remove application id suffix, or the applicaion id will be 'com.github.metacubex.clash.alpha'
-   remove.suffix=true
-
-5. Create `signing.properties` in project root with
-
-   ```properties
-   keystore.path=/path/to/keystore/file
-   keystore.password=<key store password>
-   key.alias=<key alias>
-   key.password=<key password>
-   ```
-
-6. Build
-
-   ```bash
-   ./gradlew app:assembleAlphaRelease
-   ```
-
-### Automation
-
-APP package name is `com.github.metacubex.clash.meta`
-
-- Toggle Clash.Meta service status
-  - Send intent to activity `com.github.kr328.clash.ExternalControlActivity` with action `com.github.metacubex.clash.meta.action.TOGGLE_CLASH`
-- Start Clash.Meta service
-  - Send intent to activity `com.github.kr328.clash.ExternalControlActivity` with action `com.github.metacubex.clash.meta.action.START_CLASH`
-- Stop Clash.Meta service
-  - Send intent to activity `com.github.kr328.clash.ExternalControlActivity` with action `com.github.metacubex.clash.meta.action.STOP_CLASH`
-- Import a profile
-  - URL Scheme `clash://install-config?url=<encoded URI>` or `clashmeta://install-config?url=<encoded URI>`
-
-### Contribution and Project Maintenance
-
-#### Meta Kernel
-
-- CMFA uses the kernel from `android-real` branch under `MetaCubeX/Clash.Meta`, which is a merge of the main `Alpha` branch and `android-open`.
-  - If you want to contribute to the kernel, make PRs to `Alpha` branch of the Meta kernel repository.
-  - If you want to contribute Android-specific patches to the kernel, make PRs to  `android-open` branch of the Meta kernel repository.
-
-#### Maintenance
-
-- When `MetaCubeX/Clash.Meta` kernel is updated to a new version, the `Update Dependencies` actions in this repo will be triggered automatically.
-  - It will pull the new version of the meta kernel, update all the golang dependencies, and create a PR without manual intervention.
-  - If there is any compile error in PR, you need to fix it before merging. Alternatively, you may merge the PR directly.
-- Manually triggering `Build Pre-Release` actions will compile and publish a `PreRelease` version.
-- Manually triggering `Build Release` actions will compile, tag and publish a `Release` version.
-  - You must fill the blank `Release Tag` with the tag you want to release in the format of `v1.2.3`.
-  - `versionName` and `versionCode` in `build.gradle.kts` will be automatically bumped to the tag you filled above.
+GPL-3.0, as Clash Meta for Android. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

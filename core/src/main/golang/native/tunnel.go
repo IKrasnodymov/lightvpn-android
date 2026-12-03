@@ -74,6 +74,11 @@ func healthCheck(completable unsafe.Pointer, name C.c_string) {
 	}(C.GoString(name))
 }
 
+//export urlTest
+func urlTest(name, url C.c_string, timeout C.int) C.int {
+	return C.int(tunnel.URLTest(C.GoString(name), C.GoString(url), int(timeout)))
+}
+
 //export healthCheckAll
 func healthCheckAll() {
 	tunnel.HealthCheckAll()
