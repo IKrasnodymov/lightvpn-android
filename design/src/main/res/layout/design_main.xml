@@ -24,6 +24,9 @@
             name="colorClashStopped"
             type="int" />
         <variable
+            name="russianRouting"
+            type="String" />
+        <variable
             name="bypassApps"
             type="String" />
         <variable
@@ -120,6 +123,15 @@
                     app:icon="@drawable/ic_baseline_apps"
                     app:subtext="@{bypassApps}"
                     app:text="@string/bypass_apps" />
+
+                <com.github.kr328.clash.design.view.LargeActionCard
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/main_card_margin_vertical"
+                    android:onClick="@{() -> self.request(Request.RussianRouting)}"
+                    app:icon="@drawable/ic_baseline_dns"
+                    app:subtext="@{russianRouting}"
+                    app:text="@string/ru_routing_title" />
 
                 <com.github.kr328.clash.design.view.LargeActionLabel
                     android:layout_width="match_parent"

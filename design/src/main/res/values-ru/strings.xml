@@ -340,4 +340,10 @@
     </plurals>
     <string name="select_home_apps">Добавить российские приложения</string>
     <string name="home_apps_added">Добавлено: %d</string>
+    <string name="ru_routing_title">Российские сайты и IP</string>
+    <string-array name="ru_routing_choices">
+        <item>Как в профиле LightVPN</item>
+        <item>Напрямую (сайты видят ваш IP)</item>
+        <item>Отключить обход для России</item>
+    </string-array>
 </resources>

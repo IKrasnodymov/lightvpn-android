@@ -19,6 +19,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         OpenProxy,
         OpenProfiles,
         OpenBypassApps,
+        RussianRouting,
         OpenProviders,
         OpenLogs,
         OpenSettings,
@@ -59,6 +60,23 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
                 else -> context.getString(R.string.rule_mode)
             }
         }
+    }
+
+    private val routingLabels get() = context.resources.getStringArray(R.array.ru_routing_choices)
+
+    fun setRussianRouting(mode: Int) {
+        binding.russianRouting = routingLabels[mode]
+    }
+
+    fun chooseRussianRouting(mode: Int, onChoice: (Int) -> Unit) {
+        AlertDialog.Builder(context)
+            .setTitle(R.string.ru_routing_title)
+            .setSingleChoiceItems(routingLabels, mode) { dialog, selected ->
+                dialog.dismiss()
+                if (selected != mode) onChoice(selected)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     suspend fun setBypassApps(count: Int) {

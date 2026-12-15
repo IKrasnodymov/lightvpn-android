@@ -170,9 +170,9 @@ object Clash {
         }
     }
 
-    fun load(path: File): CompletableDeferred<Unit> {
+    fun load(path: File, russianRouting: Int = 0): CompletableDeferred<Unit> {
         return CompletableDeferred<Unit>().apply {
-            Bridge.nativeLoad(this, path.absolutePath)
+            Bridge.nativeLoad(this, path.absolutePath, russianRouting)
         }
     }
 

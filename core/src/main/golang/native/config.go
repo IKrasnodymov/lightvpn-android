@@ -39,9 +39,9 @@ func fetchAndValid(callback unsafe.Pointer, path, url C.c_string, force C.int) {
 }
 
 //export load
-func load(completable unsafe.Pointer, path C.c_string) {
+func load(completable unsafe.Pointer, path C.c_string, russianRouting C.int) {
 	go func(path string) {
-		C.complete(completable, marshalString(config.Load(path)))
+		C.complete(completable, marshalString(config.Load(path, int(russianRouting))))
 
 		C.release_object(completable)
 

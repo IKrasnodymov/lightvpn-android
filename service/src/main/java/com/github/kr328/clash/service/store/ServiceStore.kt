@@ -20,6 +20,9 @@ class ServiceStore(context: Context) {
         to = { it?.toString() ?: "" }
     )
 
+    // 0 follows the Mac profile, 1 routes Russian sites directly, 2 uses the VPN.
+    var russianRouting by store.int("lightvpn_ru_routing", 0)
+
     var bypassPrivateNetwork: Boolean by store.boolean(
         key = "bypass_private_network",
         defaultValue = true

@@ -58,8 +58,8 @@ subprojects {
             minSdk = 21
             targetSdk = 35
 
-            versionName = "2.11.37"
-            versionCode = 211037
+            versionName = "2.11.38"
+            versionCode = 211038
 
             resValue("string", "release_name", "v$versionName")
             resValue("integer", "release_code", "$versionCode")
@@ -71,6 +71,7 @@ subprojects {
             externalNativeBuild {
                 cmake {
                     abiFilters("arm64-v8a")
+                    arguments("-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
                 }
             }
 
@@ -81,7 +82,7 @@ subprojects {
             }
         }
 
-        ndkVersion = "29.0.14206865"
+        ndkVersion = providers.gradleProperty("lightvpn.ndkVersion").orElse("29.0.14206865").get()
 
         compileSdkVersion(defaultConfig.targetSdk!!)
 

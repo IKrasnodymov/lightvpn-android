@@ -381,4 +381,10 @@
     </plurals>
     <string name="select_home_apps">Add Russian apps</string>
     <string name="home_apps_added">Added: %d</string>
+    <string name="ru_routing_title">Russian sites and IPs</string>
+    <string-array name="ru_routing_choices">
+        <item>Use LightVPN profile rules</item>
+        <item>Direct (sites see your real IP)</item>
+        <item>Disable Russian bypass rules</item>
+    </string-array>
 </resources>

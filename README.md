@@ -11,6 +11,12 @@ What it adds to Clash Meta for Android:
   with the phone's camera: LightVPN opens with the profile (the same providers, country ladder, exclusions and split
   routing as the Mac), tap Save. The first profile becomes the active one. The link is `lightvpn://install-config?url=…`
   and works only on the local network while the Mac's window is open.
+- **Russian sites and IPs.** The main screen follows the imported LightVPN profile by default.
+  Choose **Direct** to route Russian sites and IP ranges from an older LightVPN profile through
+  your normal connection. Those sites will see your real IP. The app applies the change in rule mode
+  and reloads a running profile without changing the saved subscription. It matches .ru, .su and .рф
+  plus MetaCubeX's category-ru and geoip/ru lists, refreshed every six hours. Choose **Disable Russian
+  bypass rules** to remove these rules while keeping explicit exceptions and app exclusions.
 - **Sticky primary.** As the Mac's guard does: unless you pick a server group yourself, the traffic stays on the
   primary provider's first rung. It moves to the backups (`Auto`) only after 3 failed checks in a row (about 45 s),
   and comes back after 3 good ones. A single refused connection does not throw you into another country. Checks run
@@ -38,6 +44,8 @@ EOF
 # signing.properties: keystore.path, keystore.password, key.alias, key.password (keep the keystore out of the repo)
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew app:assembleMetaRelease
 ```
+
+For an installed NDK 27, add `-Plightvpn.ndkVersion=27.0.12077973` to the Gradle command.
 
 The APK lands in `app/build/outputs/apk/meta/release/`. The build is arm64 only (every current phone). Use the
 release build: the debug one compiles the core with sing's `debug` tag, which panics on a leaked buffer instead of

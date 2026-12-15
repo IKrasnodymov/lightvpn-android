@@ -19,6 +19,8 @@ import com.github.kr328.clash.design.MainDesign
 import com.github.kr328.clash.design.ui.ToastDuration
 import com.github.kr328.clash.service.model.AccessControlMode
 import com.github.kr328.clash.service.store.ServiceStore
+import com.github.kr328.clash.service.util.sendOverrideChanged
+import kotlinx.coroutines.launch
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
 import com.github.kr328.clash.util.withClash
@@ -64,6 +66,17 @@ class MainActivity : BaseActivity<MainDesign>() {
                             startActivity(ProxyActivity::class.intent)
                         MainDesign.Request.OpenProfiles ->
                             startActivity(ProfilesActivity::class.intent)
+                        MainDesign.Request.RussianRouting -> {
+                            val store = ServiceStore(this@MainActivity)
+                            val mode = withContext(Dispatchers.IO) { store.russianRouting }
+                            design.chooseRussianRouting(mode) { selected ->
+                                launch {
+                                    withContext(Dispatchers.IO) { store.russianRouting = selected }
+                                    design.setRussianRouting(selected)
+                                    sendOverrideChanged()
+                                }
+                            }
+                        }
                         MainDesign.Request.OpenBypassApps -> {
                             // The card's list is the apps that go around the VPN. Another mode chosen in the
                             // network settings meant something else by the same list, so it starts empty then.
@@ -120,6 +133,7 @@ class MainActivity : BaseActivity<MainDesign>() {
             if (store.accessControlMode == AccessControlMode.DenySelected) store.accessControlPackages.size else 0
         }
         setBypassApps(bypass)
+        setRussianRouting(withContext(Dispatchers.IO) { ServiceStore(this@MainActivity).russianRouting })
 
         withProfile {
             setProfileName(queryActive()?.name)
