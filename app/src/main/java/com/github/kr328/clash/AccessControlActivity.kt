@@ -30,7 +30,7 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
 
         defer {
             withContext(Dispatchers.IO) {
-                val changed = selected != service.accessControlPackages
+                val changed = selected != service.accessControlPackages || intent.getBooleanExtra("modeChanged", false)
                 service.accessControlPackages = selected
                 if (clashRunning && changed) {
                     stopClashService()

@@ -40,6 +40,7 @@ class MainActivity : BaseActivity<MainDesign>() {
         setContentDesign(design)
 
         design.fetch()
+        checkRelease(false)
 
         val ticker = ticker(TimeUnit.SECONDS.toMillis(1))
 
@@ -62,6 +63,12 @@ class MainActivity : BaseActivity<MainDesign>() {
                             else
                                 design.startClash()
                         }
+                        MainDesign.Request.Protection -> {
+                            val settings = Intent("android.settings.VPN_SETTINGS")
+                            startActivity(if (settings.resolveActivity(packageManager) != null) settings else Intent(android.provider.Settings.ACTION_SETTINGS))
+                        }
+                        MainDesign.Request.OpenSites -> editSites(design)
+                        MainDesign.Request.Update -> checkRelease(true)
                         MainDesign.Request.OpenProxy ->
                             startActivity(ProxyActivity::class.intent)
                         MainDesign.Request.OpenProfiles ->
@@ -78,16 +85,24 @@ class MainActivity : BaseActivity<MainDesign>() {
                             }
                         }
                         MainDesign.Request.OpenBypassApps -> {
-                            // The card's list is the apps that go around the VPN. Another mode chosen in the
-                            // network settings meant something else by the same list, so it starts empty then.
-                            withContext(Dispatchers.IO) {
-                                val store = ServiceStore(this@MainActivity)
-                                if (store.accessControlMode != AccessControlMode.DenySelected) {
-                                    store.accessControlMode = AccessControlMode.DenySelected
-                                    store.accessControlPackages = emptySet()
-                                }
+                            val mode = withContext(Dispatchers.IO) { ServiceStore(this@MainActivity).accessControlMode }
+                            if (mode == AccessControlMode.DenySelected) {
+                                startActivity(AccessControlActivity::class.intent)
+                            } else {
+                                androidx.appcompat.app.AlertDialog.Builder(this@MainActivity)
+                                    .setTitle(DesignR.string.bypass_apps)
+                                    .setMessage(DesignR.string.bypass_change_mode)
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                                        launch {
+                                            withContext(Dispatchers.IO) {
+                                                val store = ServiceStore(this@MainActivity)
+                                                store.accessControlMode = AccessControlMode.DenySelected
+                                            }
+                                            startActivity(AccessControlActivity::class.intent.putExtra("modeChanged", true))
+                                        }
+                                    }.show()
                             }
-                            startActivity(AccessControlActivity::class.intent)
                         }
                         MainDesign.Request.OpenProviders ->
                             startActivity(ProvidersActivity::class.intent)
@@ -109,6 +124,7 @@ class MainActivity : BaseActivity<MainDesign>() {
                 if (clashRunning) {
                     ticker.onReceive {
                         design.fetchTraffic()
+                        if (android.os.SystemClock.elapsedRealtime() - lastRefresh >= 15000) design.refreshDetails()
                     }
                 }
             }
@@ -126,17 +142,124 @@ class MainActivity : BaseActivity<MainDesign>() {
         }
 
         setMode(state.mode)
+        refreshDetails()
         setHasProviders(providers.isNotEmpty())
 
         val bypass = withContext(Dispatchers.IO) {
             val store = ServiceStore(this@MainActivity)
-            if (store.accessControlMode == AccessControlMode.DenySelected) store.accessControlPackages.size else 0
+            if (store.accessControlMode == AccessControlMode.DenySelected) store.accessControlPackages.size else -1
         }
         setBypassApps(bypass)
         setRussianRouting(withContext(Dispatchers.IO) { ServiceStore(this@MainActivity).russianRouting })
 
         withProfile {
             setProfileName(queryActive()?.name)
+        }
+    }
+
+    private var lastRefresh = 0L
+    private suspend fun MainDesign.refreshDetails() {
+        lastRefresh = android.os.SystemClock.elapsedRealtime()
+        val store = ServiceStore(this@MainActivity)
+        val node = if (!clashRunning) "" else runCatching {
+            withClash {
+                val groups = queryProxyGroupNames(false)
+                var current = "VPN"
+                var ms = 0
+                val seen = mutableSetOf<String>()
+                while (current in groups && seen.add(current)) {
+                    val group = queryProxyGroup(current, com.github.kr328.clash.core.model.ProxySort.Default)
+                    current = group.now
+                    ms = group.proxies.firstOrNull { it.name == current }?.delay ?: 0
+                }
+                current + if (ms in 1..65534) " · $ms ms" else ""
+            }
+        }.getOrDefault("")
+        val info = withContext(Dispatchers.IO) {
+            store.siteRules.lines().count { it.isNotBlank() } to if (clashRunning) store.lockdown else -1
+        }
+        details(node, info.first, info.second)
+    }
+
+    private suspend fun editSites(screen: MainDesign) {
+        val store = ServiceStore(this)
+        val field = android.widget.EditText(this).apply {
+            minLines = 4
+            maxLines = 8
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
+        field.setText(withContext(Dispatchers.IO) { store.siteRules })
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle(DesignR.string.site_title).setMessage(DesignR.string.site_help)
+            .setView(field).setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok, null).show()
+        dialog.getButton(-1).setOnClickListener {
+            val rules = linkedSetOf<String>()
+            for (line in field.text.lines().map { it.trim() }.filter { it.isNotEmpty() }) {
+                val prefix = when {
+                    line.startsWith("vpn:") -> "vpn:"
+                    line.startsWith("*.") -> "*."
+                    else -> ""
+                }
+                val host = runCatching {
+                    val value = line.removePrefix(prefix)
+                    val url = java.net.URL(if ("://" in value) value else "https://$value")
+                    require(url.protocol in listOf("https", "http") && url.userInfo == null)
+                    java.net.IDN.toASCII(url.host, java.net.IDN.USE_STD3_ASCII_RULES).lowercase()
+                }.getOrNull()
+                if (host == null || !host.contains('.') || host.length > 253 || host.endsWith('.') || host.substringAfterLast('.').none { it.isLetter() }) {
+                    field.error = getString(DesignR.string.bad_domain)
+                    return@setOnClickListener
+                }
+                rules.add(prefix + host)
+            }
+            val forced = rules.filter { it.startsWith("vpn:") }.map { it.removePrefix("vpn:") }.toSet()
+            for (rule in rules.filterNot { it.startsWith("vpn:") }) {
+                val name = rule.removePrefix("*.")
+                if (forced.any { name == it || name.endsWith(".$it") }) {
+                    field.error = getString(DesignR.string.site_conflict, name)
+                    return@setOnClickListener
+                }
+            }
+            launch {
+                withContext(Dispatchers.IO) { store.siteRules = rules.joinToString("\n") }
+                sendOverrideChanged()
+                screen.refreshDetails()
+            }
+            dialog.dismiss()
+        }
+    }
+
+    private fun checkRelease(manual: Boolean) {
+        val prefs = getSharedPreferences("updates", MODE_PRIVATE)
+        if (!manual && System.currentTimeMillis() - prefs.getLong("checked", 0) < 86400000L) return
+        launch {
+            val tag = withContext(Dispatchers.IO) {
+                runCatching {
+                    val conn = java.net.URL("https://api.github.com/repos/IKrasnodymov/lightvpn-android/releases/latest").openConnection()
+                    conn.connectTimeout = 6000
+                    conn.readTimeout = 6000
+                    conn.setRequestProperty("User-Agent", "LightVPN-Android")
+                    val json = conn.getInputStream().bufferedReader().use { it.readText() }
+                    org.json.JSONObject(json).getString("tag_name").removePrefix("v")
+                }.getOrNull()
+            }
+            if (tag != null) prefs.edit().putLong("checked", System.currentTimeMillis()).apply()
+            val parts = tag?.split('.')?.mapNotNull { it.toIntOrNull() }.orEmpty()
+            val newer = parts.size == 3 && parts[0]*100000+parts[1]*1000+parts[2] > packageManager.getPackageInfo(packageName,0).versionCode
+            if (manual || newer) {
+                val msg = when {
+                    tag == null -> getString(DesignR.string.update_failed)
+                    newer -> getString(DesignR.string.new_release, tag)
+                    else -> getString(DesignR.string.up_to_date)
+                }
+                androidx.appcompat.app.AlertDialog.Builder(this@MainActivity).setMessage(msg)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton("GitHub") { _, _ ->
+                        val link = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/IKrasnodymov/lightvpn-android/releases/latest"))
+                        if (link.resolveActivity(packageManager) != null) startActivity(link)
+                    }.show()
+            }
         }
     }
 

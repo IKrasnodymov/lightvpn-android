@@ -53,3 +53,17 @@ rules:
 		}
 	}
 }
+
+func TestSiteRulePriority(t *testing.T) {
+	c := &config.RawConfig{Rule: []string{"DOMAIN-SUFFIX,ru,DIRECT", "MATCH,VPN"}}
+	applySiteRules(c, "example.org\n*.example.ru\nvpn:secure.example.ru\nbad.site,REJECT")
+	want := []string{"DOMAIN-SUFFIX,secure.example.ru,VPN", "DOMAIN,example.org,DIRECT", "DOMAIN-SUFFIX,example.ru,DIRECT", "DOMAIN-SUFFIX,ru,DIRECT", "MATCH,VPN"}
+	if !reflect.DeepEqual(c.Rule, want) {
+		t.Fatal(c.Rule)
+	}
+	c.Rule = []string{"MATCH,Other"}
+	applySiteRules(c, "example.org")
+	if !reflect.DeepEqual(c.Rule, []string{"MATCH,Other"}) {
+		t.Fatal(c.Rule)
+	}
+}

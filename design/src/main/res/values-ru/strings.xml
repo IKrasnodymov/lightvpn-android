@@ -331,7 +331,9 @@
     <string name="import_from_qr_no_permission">Доступ к камере ограничен. Разрешите его в настройках.</string>
     <string name="import_from_qr_exception">Произошла не обрабатываемая системная ошибка.</string>
     <string name="bypass_apps">Приложения мимо VPN</string>
-    <string name="bypass_apps_none">Нет: все приложения идут через VPN</string>
+    <string name="bypass_change_mode">Включить режим исключений? Текущий список сохранится отдельно. При выходе из списка VPN переподключится.</string>
+    <string name="bypass_inactive">Выбран другой режим приложений</string>
+    <string name="bypass_apps_none">Нет исключённых приложений</string>
     <plurals name="format_bypass_apps">
         <item quantity="one">%d приложение идёт напрямую</item>
         <item quantity="few">%d приложения идут напрямую</item>
@@ -346,4 +348,19 @@
         <item>Напрямую (сайты видят ваш IP)</item>
         <item>Отключить обход для России</item>
     </string-array>
+    <string name="vpn_running">Служба запущена</string>
+    <string name="vpn_off">VPN выключен</string>
+    <string name="lock_title">Блокировка без VPN</string>
+    <string name="lock_on">При подключении включена</string>
+    <string name="lock_off">При подключении выключена</string>
+    <string name="lock_unknown">Проверить в настройках Android</string>
+    <string name="site_title">Правила сайтов</string>
+    <string name="site_count">Своих правил: %1$d</string>
+    <string name="site_help">Для профилей LightVPN в режиме правил. Один адрес на строку. example.com — напрямую с вашего IP, *.example.com — с поддоменами, vpn:example.com — через VPN.</string>
+    <string name="bad_domain">Проверьте адреса сайтов</string>
+    <string name="check_release">Проверить обновления</string>
+    <string name="update_failed">Не удалось проверить обновления</string>
+    <string name="new_release">Доступна версия LightVPN %1$s</string>
+    <string name="up_to_date">Новых версий нет</string>
+    <string name="site_conflict">Противоречивые правила для %1$s</string>
 </resources>

@@ -46,6 +46,7 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
 
         try {
             tun.open()
+            store.lockdown = if (Build.VERSION.SDK_INT >= 29) (if (isLockdownEnabled) 1 else 0) else -1
 
             while (isActive) {
                 val quit = select<Boolean> {
@@ -102,6 +103,7 @@ class TunService : VpnService(), CoroutineScope by CoroutineScope(Dispatchers.De
     }
 
     override fun onDestroy() {
+        ServiceStore(this).lockdown = -1
         TunModule.requestStop()
 
         StatusProvider.serviceRunning = false

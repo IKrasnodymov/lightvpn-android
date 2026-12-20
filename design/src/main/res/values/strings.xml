@@ -374,7 +374,9 @@
     <string name="shortcut_stop_short">Stop Clash</string>
     <string name="shortcut_stop_long">Stop Clash service</string>
     <string name="bypass_apps">Apps outside the VPN</string>
-    <string name="bypass_apps_none">None: every app goes through the VPN</string>
+    <string name="bypass_change_mode">Switch to app exclusions? The current list will be kept separately. The VPN will reconnect when you leave the list.</string>
+    <string name="bypass_inactive">Another app routing mode is active</string>
+    <string name="bypass_apps_none">No app exclusions</string>
     <plurals name="format_bypass_apps">
         <item quantity="one">%d app goes directly</item>
         <item quantity="other">%d apps go directly</item>
@@ -387,4 +389,19 @@
         <item>Direct (sites see your real IP)</item>
         <item>Disable Russian bypass rules</item>
     </string-array>
+    <string name="vpn_running">Service running</string>
+    <string name="vpn_off">VPN off</string>
+    <string name="lock_title">Block traffic without VPN</string>
+    <string name="lock_on">On at connection time</string>
+    <string name="lock_off">Off at connection time</string>
+    <string name="lock_unknown">Check Android VPN settings</string>
+    <string name="site_title">Site rules</string>
+    <string name="site_count">Custom rules · %1$d</string>
+    <string name="site_help">LightVPN profiles in rule mode only. One entry per line. example.com goes direct with your real IP, *.example.com includes subdomains, vpn:example.com forces VPN.</string>
+    <string name="bad_domain">Check domain names</string>
+    <string name="check_release">Check for updates</string>
+    <string name="update_failed">Update check failed</string>
+    <string name="new_release">LightVPN %1$s is available</string>
+    <string name="up_to_date">No newer release</string>
+    <string name="site_conflict">Conflicting rules for %1$s</string>
 </resources>

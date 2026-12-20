@@ -8,6 +8,9 @@
         <variable
             name="clashRunning"
             type="boolean" />
+        <variable name="server" type="String" />
+        <variable name="protection" type="String" />
+        <variable name="sites" type="String" />
         <variable
             name="forwarded"
             type="String" />
@@ -92,7 +95,7 @@
                     app:cardBackgroundColor="@{clashRunning ? colorClashStarted : colorClashStopped}"
                     app:icon="@{clashRunning ? @drawable/ic_outline_check_circle : @drawable/ic_outline_not_interested}"
                     app:subtext="@{clashRunning ? @string/format_traffic_forwarded(forwarded) : @string/tap_to_start}"
-                    app:text="@{clashRunning ? @string/running : @string/stopped}">
+                    app:text="@{clashRunning ? @string/vpn_running : @string/vpn_off}">
                     <requestFocus />
                 </com.github.kr328.clash.design.view.LargeActionCard>
 
@@ -103,8 +106,8 @@
                     android:onClick="@{() -> self.request(Request.OpenProxy)}"
                     android:visibility="@{clashRunning ? View.VISIBLE : View.GONE}"
                     app:icon="@drawable/ic_baseline_apps"
-                    app:subtext="@{mode}"
-                    app:text="@string/proxy" />
+                    app:subtext="@{server}"
+                    app:text="@{mode}" />
 
                 <com.github.kr328.clash.design.view.LargeActionCard
                     android:layout_width="match_parent"
@@ -114,6 +117,15 @@
                     app:icon="@drawable/ic_baseline_view_list"
                     app:subtext="@{profileName != null ? @string/format_profile_activated(profileName) : @string/not_selected}"
                     app:text="@string/profile" />
+
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                    android:onClick="@{() -> self.request(Request.Protection)}"
+                    app:icon="@drawable/ic_baseline_vpn_lock"
+                    app:subtext="@{protection}"
+                    app:text="@string/lock_title" />
 
                 <com.github.kr328.clash.design.view.LargeActionCard
                     android:layout_width="match_parent"
@@ -132,6 +144,15 @@
                     app:icon="@drawable/ic_baseline_dns"
                     app:subtext="@{russianRouting}"
                     app:text="@string/ru_routing_title" />
+
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                    android:onClick="@{() -> self.request(Request.OpenSites)}"
+                    app:icon="@drawable/ic_baseline_dns"
+                    app:subtext="@{sites}"
+                    app:text="@string/site_title" />
 
                 <com.github.kr328.clash.design.view.LargeActionLabel
                     android:layout_width="match_parent"
@@ -165,6 +186,15 @@
                     android:onClick="@{() -> self.request(Request.OpenHelp)}"
                     app:icon="@drawable/ic_baseline_help_center"
                     app:text="@string/help" />
+
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/main_label_margin_vertical"
+                    android:onClick="@{() -> self.request(Request.Update)}"
+                    app:icon="@drawable/ic_baseline_cloud_download"
+                    app:subtext="GitHub Releases"
+                    app:text="@string/check_release" />
 
                 <com.github.kr328.clash.design.view.LargeActionLabel
                     android:layout_width="match_parent"

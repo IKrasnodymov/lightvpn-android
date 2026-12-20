@@ -18,7 +18,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         ToggleStatus,
         OpenProxy,
         OpenProfiles,
-        OpenBypassApps,
+        OpenBypassApps, OpenSites, Protection, Update,
         RussianRouting,
         OpenProviders,
         OpenLogs,
@@ -51,6 +51,16 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         }
     }
 
+    fun details(node: String, sites: Int, lockdown: Int) {
+        binding.server = node
+        binding.sites = context.getString(R.string.site_count, sites)
+        binding.protection = context.getString(when (lockdown) {
+            1 -> R.string.lock_on
+            0 -> R.string.lock_off
+            else -> R.string.lock_unknown
+        })
+    }
+
     suspend fun setMode(mode: TunnelState.Mode) {
         withContext(Dispatchers.Main) {
             binding.mode = when (mode) {
@@ -81,7 +91,7 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
 
     suspend fun setBypassApps(count: Int) {
         withContext(Dispatchers.Main) {
-            binding.bypassApps = if (count == 0) context.getString(R.string.bypass_apps_none)
+            binding.bypassApps = if (count < 0) context.getString(R.string.bypass_inactive) else if (count == 0) context.getString(R.string.bypass_apps_none)
             else context.resources.getQuantityString(R.plurals.format_bypass_apps, count, count)
         }
     }

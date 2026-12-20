@@ -21,6 +21,8 @@ class ServiceStore(context: Context) {
     )
 
     // 0 follows the Mac profile, 1 routes Russian sites directly, 2 uses the VPN.
+    var siteRules by store.string("site_rules", "")
+    var lockdown by store.int("lockdown", -1)
     var russianRouting by store.int("lightvpn_ru_routing", 0)
 
     var bypassPrivateNetwork: Boolean by store.boolean(
@@ -34,7 +36,19 @@ class ServiceStore(context: Context) {
         values = AccessControlMode.values()
     )
 
-    var accessControlPackages by store.stringSet(
+    // Preserve the legacy list under the mode that owned it on upgrade.
+    private var originalMode by store.string("legacy_packages_mode", "")
+    init {
+        if (originalMode.isEmpty()) originalMode = if (accessControlMode == AccessControlMode.AcceptSelected) AccessControlMode.AcceptSelected.name else AccessControlMode.DenySelected.name
+    }
+    private var otherPackages by store.stringSet("alternate_packages", emptySet())
+    var accessControlPackages: Set<String>
+        get() = if (accessControlMode.name == originalMode) legacyPackages else otherPackages
+        set(value) {
+            if (accessControlMode.name == originalMode) legacyPackages = value else otherPackages = value
+        }
+
+    private var legacyPackages by store.stringSet(
         key = "access_control_packages",
         defaultValue = emptySet()
     )

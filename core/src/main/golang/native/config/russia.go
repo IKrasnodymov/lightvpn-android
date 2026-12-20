@@ -54,3 +54,25 @@ func applyRussianRouting(c *config.RawConfig, dir string, mode int) {
 	}
 	c.Rule = append(rules, "MATCH,VPN")
 }
+
+// User rules have priority over geographic lists. Ignore other profile formats.
+func applySiteRules(c *config.RawConfig, sites string) {
+	if len(c.Rule) == 0 || c.Rule[len(c.Rule)-1] != "MATCH,VPN" {
+		return
+	}
+	var forced, direct []string
+	for _, raw := range strings.Fields(sites) {
+		name := strings.TrimPrefix(strings.TrimPrefix(raw, "vpn:"), "*.")
+		if !strings.Contains(name, ".") || strings.ContainsAny(name, ",:/\\*") || strings.HasPrefix(name, ".") {
+			continue
+		}
+		if strings.HasPrefix(raw, "vpn:") {
+			forced = append(forced, "DOMAIN-SUFFIX,"+name+",VPN")
+		} else if strings.HasPrefix(raw, "*.") {
+			direct = append(direct, "DOMAIN-SUFFIX,"+name+",DIRECT")
+		} else {
+			direct = append(direct, "DOMAIN,"+name+",DIRECT")
+		}
+	}
+	c.Rule = append(append(forced, direct...), c.Rule...)
+}

@@ -58,7 +58,7 @@ func Parse(rawConfig *config.RawConfig) (*config.Config, error) {
 	return cfg, nil
 }
 
-func Load(path string, russianRouting int) error {
+func Load(path string, russianRouting int, sites string) error {
 	rawCfg, err := UnmarshalAndPatch(path)
 	if err != nil {
 		log.Errorln("Load %s: %s", path, err.Error())
@@ -67,6 +67,7 @@ func Load(path string, russianRouting int) error {
 	}
 
 	applyRussianRouting(rawCfg, path, russianRouting)
+	applySiteRules(rawCfg, sites)
 	logDns(rawCfg)
 
 	cfg, err := Parse(rawCfg)

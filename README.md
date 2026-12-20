@@ -5,9 +5,17 @@ The Android side of [LightVPN](https://github.com/IKrasnodymov/lightvpn): an alw
 [Clash Meta for Android](https://github.com/MetaCubeX/ClashMetaForAndroid) (GPL-3.0), whose original README is in
 [README.upstream.md](README.upstream.md).
 
-What it adds to Clash Meta for Android:
+## Home screen in 2.11.39
 
-- **Setup from the Mac by QR code.** On the Mac, LightVPN's menu → **Set up Android (QR code)…** shows a code. Scan it
+The service indicator reports whether the VPN service is running. Check the selected node and its latency separately. Tap **Block traffic without VPN** to review Android system protection. App inclusion and exclusion modes keep separate lists.
+
+Use **Site rules** for LightVPN profiles in rule mode. Enter one domain per line. `example.com` goes direct and exposes your real IP. `*.example.com` includes the domain and its subdomains. `vpn:secure.example.com` forces VPN for this domain and its subdomains before country rules. Apps excluded by Android bypass the VPN entirely, so site rules cannot affect them.
+
+The app checks GitHub Releases daily. **Check for updates** starts a manual check.
+
+## Other features
+
+- **Setup from the Mac by QR code.** On the Mac, LightVPN's menu → **Connect Android…** shows a code. Scan it
   with the phone's camera: LightVPN opens with the profile (the same providers, country ladder, exclusions and split
   routing as the Mac), tap Save. The first profile becomes the active one. The link is `lightvpn://install-config?url=…`
   and works only on the local network while the Mac's window is open.
